@@ -45,3 +45,24 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.existingSecret }}
                   key: ADMIN_PASSWORD
+          # Laisse jusqu'à 2 min 30 à Spring Boot pour démarrer avant que la liveness ne compte
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          # Échec : le Pod ne reçoit plus de trafic, mais n'est pas redémarré
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          # Échec : le conteneur est redémarré
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 15
+            failureThreshold: 3
