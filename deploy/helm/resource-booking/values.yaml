@@ -1,0 +1,19 @@
+# Valeurs par défaut du chart. Les fichiers values-<environnement>.yaml les surchargent.
+
+api:
+  image:
+    repository: ghcr.io/ayoubechatoui/resource-booking-api
+    # Tag d'une image publiée et signée par le workflow publish.yml (7 premiers caractères du commit)
+    tag: ""
+  replicas: 1
+  port: 8080
+
+db:
+  image: postgres:17
+  name: booking
+  user: booking
+  storage: 1Gi
+
+# Secret créé à la main dans le cluster, jamais dans Git.
+# Il doit contenir les clés JWT_SECRET, ADMIN_PASSWORD et DB_PASSWORD.
+existingSecret: booking-secrets

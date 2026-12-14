@@ -1,0 +1,5 @@
+# Environnement de staging : une seule copie de l'API, la dernière image publiée.
+api:
+  image:
+    tag: "1e45b09"
+  replicas: 1
