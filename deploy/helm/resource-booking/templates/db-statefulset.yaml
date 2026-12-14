@@ -37,6 +37,19 @@ spec:
             # Sous-dossier, car la racine d'un volume peut contenir un dossier lost+found
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
+          # La base n'est déclarée prête que lorsqu'elle accepte les connexions
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U {{ .Values.db.user }} -d {{ .Values.db.name }}"]
+            periodSeconds: 5
+            failureThreshold: 6
+          # Si PostgreSQL ne répond plus du tout, le conteneur est redémarré
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U {{ .Values.db.user }} -d {{ .Values.db.name }}"]
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 3
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
