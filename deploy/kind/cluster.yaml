@@ -1,0 +1,8 @@
+# Cluster Kubernetes local pour tester le déploiement de l'API.
+# Un nœud de contrôle et un nœud de travail, pour se rapprocher d'un vrai cluster.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: booking
+nodes:
+  - role: control-plane
+  - role: worker
