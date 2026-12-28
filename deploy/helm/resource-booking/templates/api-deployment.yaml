@@ -17,12 +17,53 @@ spec:
         {{- include "booking.labels" . | nindent 8 }}
         app.kubernetes.io/name: api
     spec:
+      # L'API n'appelle pas l'API Kubernetes : pas besoin de lui donner un jeton
+      automountServiceAccountToken: false
+      # Règles valables pour tous les conteneurs du Pod
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      # Attend que PostgreSQL accepte les connexions avant de lancer l'API
+      initContainers:
+        - name: wait-for-db
+          image: {{ .Values.db.image }}
+          command:
+            - sh
+            - -c
+            - until pg_isready -h {{ include "booking.fullname" . }}-db -p 5432 -U {{ .Values.db.user }} -d {{ .Values.db.name }}; do echo "En attente de la base..."; sleep 2; done
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
       containers:
         - name: api
           image: "{{ .Values.api.image.repository }}:{{ required "api.image.tag est obligatoire" .Values.api.image.tag }}"
           ports:
             - name: http
               containerPort: {{ .Values.api.port }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Le système de fichiers de l'image est en lecture seule : seul /tmp est inscriptible
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+          volumeMounts:
+            # Tomcat (dans Spring Boot) a besoin d'écrire ses fichiers temporaires dans /tmp
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: DB_HOST
               value: {{ include "booking.fullname" . }}-db
@@ -66,3 +107,6 @@ spec:
               port: http
             periodSeconds: 15
             failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir: {}

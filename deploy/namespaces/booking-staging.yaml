@@ -1,0 +1,10 @@
+# Namespace de staging. Le label "enforce: restricted" fait refuser par Kubernetes
+# tout Pod qui ne respecte pas le niveau le plus strict des Pod Security Standards
+# (conteneur root, élévation de privilèges, capacités Linux en trop, etc.).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: booking-staging
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

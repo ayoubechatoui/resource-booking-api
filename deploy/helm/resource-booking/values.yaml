@@ -7,12 +7,28 @@ api:
     tag: ""
   replicas: 1
   port: 8080
+  # requests : ce que Kubernetes réserve sur le nœud pour placer le Pod
+  # limits : le maximum. Au-delà de la mémoire, le conteneur est tué (OOMKilled)
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
 
 db:
   image: postgres:17
   name: booking
   user: booking
   storage: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
 
 # Secret créé à la main dans le cluster, jamais dans Git.
 # Il doit contenir les clés JWT_SECRET, ADMIN_PASSWORD et DB_PASSWORD.
